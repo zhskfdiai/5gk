@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>5Г МИР — Твой класс, твои игры!</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js">
+    </script>
+    <style>
+        :root {
+            --bg: #0a0a1a;
+            --panel: #12122a;
+            --accent: #ff3d6f;
+            --gold: #ffd700;
+            --text: #fff;
+            --text2: #9e9eb8;
+            --font: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            min-height: 100dvh;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow-x: hidden;
+        }
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding: 20px 16px 100px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .screen.active {
+            display: flex;
+        }
+        .title {
+            font-size: 28px;
+            font-weight: 900;
+            text-align: center;
+            background: linear-gradient(135deg, #ff3d6f, #b388ff, #448aff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 6px;
+        }
+        .subtitle {
+            color: var(--text2);
+            text-align: center;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+        .panel {
+            background: var(--panel);
+            border-radius: 16px;
+            padding: 18px;
+            width: 100%;
+            margin-bottom: 14px;
+            border: 1px solid #2a2a45;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 13px 18px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            font-family: var(--font);
+            text-align: center;
+            margin-bottom: 8px;
+            letter-spacing: 0.3px;
+            background: var(--accent);
+            color: #fff;
+        }
+        .btn:active {
+            transform: scale(0.96);
+            filter: brightness(1.2);
+        }
+        .btn-sm {
+            padding: 8px 14px;
+            font-size: 12px;
+            border-radius: 8px;
+            display: inline-block;
+            width: auto;
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--accent);
+            color: var(--accent);
+        }
+        .btn-green {
+            background: #00c853;
+        }
+        .btn-blue {
+            background: #448aff;
+        }
+        .btn-purple {
+            background: #b388ff;
+        }
+        .btn-gold {
+            background: linear-gradient(135deg, #ffd700, #ff9100);
+            color: #000;
+        }
+        .input {
+            width: 100%;
+            padding: 13px 16px;
+            border-radius: 12px;
+            border: 2px solid #2a2a45;
+            background: #1a1a35;
+            color: #fff;
+            font-size: 15px;
+            font-family: var(--font);
+            margin-bottom: 10px;
+            outline: none;
+        }
+        .input:focus {
+            border-color: var(--accent);
+        }
+        .row {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        .badge-gold {
+            background: #ffd700;
+            color: #000;
+        }
+        .badge-green {
+            background: #00c853;
+            color: #fff;
+        }
+        .badge-purple {
+            background: #b388ff;
+            color: #000;
+        }
+        .avatar-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            border: 4px solid var(--accent);
+            box-shadow: 0 0 30px rgba(255, 61, 111, 0.3);
+        }
+        .game-card {
+            background: var(--panel);
+            border-radius: 16px;
+            padding: 16px;
+            width: 100%;
+            margin-bottom: 10px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s;
+        }
+        .game-card:active {
+            border-color: var(--accent);
+            transform: scale(0.98);
+        }
+        .game-icon {
+            font-size: 36px;
+        }
+        .game-info {
+            flex: 1;
+        }
+        .game-name {
+            font-weight: 700;
+            font-size: 15px;
+        }
+        .game-desc {
+            font-size: 11px;
+            color: var(--text2);
+        }
+        .leader-row {
+            display: flex;
+            align-items: center;
+            padding: 10px 12px;
+            border-radius: 10px;
+            margin-bottom: 4px;
+            background: #1a1a35;
+            gap: 10px;
+        }
+        .leader-rank {
+            font-size: 18px;
+            font-weight: 900;
+            width: 28px;
+            text-align: center;
+        }
+        .leader-rank.gold {
+            color: #ffd700;
+        }
+        .leader-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        .leader-name {
+            flex: 1;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        .leader-score {
+            font-weight: 700;
+            color: var(--gold);
+            font-size: 13px;
+        }
+        .nav-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #12122a;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 12px;
+            border-top: 1px solid #2a2a45;
+            z-index: 100;
+            max-width: 500px;
+            margin: 0 auto;
+            border-radius: 20px 20px 0 0;
+        }
+        .nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            background: none;
+            border: none;
+            color: #9e9eb8;
+            cursor: pointer;
+            font-family: var(--font);
+            font-size: 10px;
+            padding: 4px 10px;
+        }
+        .nav-btn.active {
+            color: var(--accent);
+        }
+        .nav-icon {
+            font-size: 22px;
+        }
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #00c853;
+            color: #fff;
+            padding: 10px 22px;
+            border-radius: 20px;
+            font-weight: 700;
+            z-index: 200;
+            font-size: 13px;
+            animation: slideIn 0.3s ease;
+            pointer-events: none;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+        .color-dot {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.15s;
+        }
+        .color-dot.active {
+            border-color: #fff;
+            transform: scale(1.25);
+        }
+        .emoji-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+        }
+        .emoji-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: #1a1a35;
+            border: 2px solid transparent;
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+        }
+        .emoji-btn.active {
+            border-color: var(--accent);
+            background: #2a1a2e;
+        }
+        .shop-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border-radius: 10px;
+            background: #1a1a35;
+            margin-bottom: 6px;
+        }
+        .shop-icon {
+            font-size: 30px;
+            width: 40px;
+            text-align: center;
+        }
+        .shop-info {
+            flex: 1;
+        }
+        .shop-name {
+            font-weight: 600;
+            font-size: 13px;
+        }
+        .shop-price {
+            font-size: 11px;
+            color: var(--gold);
+        }
+        .achievement {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+        .achievement.unlocked {
+            background: #1a3a1a;
+            color: #00e676;
+        }
+        .achievement.locked {
+            background: #1a1a2a;
+            color: #555;
+        }
+        canvas {
+            display: block;
+            border-radius: 12px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .stat-box {
+            background: #1a1a35;
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--accent);
+        }
+        .stat-label {
+            font-size: 10px;
+            color: var(--text2);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============ ЭКРАН АВТОРИЗАЦИИ ============ -->
+    <div class="screen active" id="screen-auth">
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;">
+            <div style="font-size:80px;margin-bottom:10px;">🏫</div>
+            <div class="title">5Г МИР</div>
+            <div class="subtitle">Твой класс • Твои игры • Твой мир</div>
+            <div class="panel">
+                <input type="text" class="input" id="authName" placeholder="Твоё имя" autocomplete="off">
+                <input type="password" class="input" id="authPass" placeholder="Пароль" autocomplete="off">
+                <button class="btn" id="btnLogin">🚀 Войти</button>
+                <button class="btn btn-outline" id="btnRegister">✨ Создать аккаунт</button>
+            </div>
+            <p style="color:var(--text2);font-size:11px;text-align:center;" id="authMsg"></p>
+        </div>
+    </div>
+
+    <!-- ============ ЭКРАН ГЛАВНАЯ ============ -->
+    <div class="screen" id="screen-home">
+        <div class="title" style="font-size:22px;margin-top:10px;">🏠 ГЛАВНЫЙ ХАБ</div>
+        <div id="welcomeMsg" style="text-align:center;margin-bottom:12px;color:var(--text2);"></div>
+
+        <!-- Статистика -->
+        <div class="stats-grid" style="width:100%;margin-bottom:12px;">
+            <div class="stat-box"><div class="stat-value" id="totalScore">0</div><div class="stat-label">⭐ Всего очков</div></div>
+            <div class="stat-box"><div class="stat-value" id="totalGames">0</div><div class="stat-label">🎮 Игр сыграно</div></div>
+            <div class="stat-box"><div class="stat-value" id="achievementCount">0</div><div class="stat-label">🏆 Достижений</div></div>
+            <div class="stat-box"><div class="stat-value" id="coinsBalance">0</div><div class="stat-label">🪙 Монет</div></div>
+        </div>
+
+        <!-- Ежедневное задание -->
+        <div class="panel" style="background:linear-gradient(135deg, #1a1a35, #2a1a3e);">
+            <div style="font-weight:700;margin-bottom:6px;">📋 Ежедневное задание</div>
+            <div id="dailyQuest" style="font-size:13px;color:var(--text2);">Загрузка...</div>
+            <div style="margin-top:6px;"><span class="badge badge-gold" id="dailyReward">+50 🪙</span></div>
+        </div>
+
+        <p style="font-weight:700;font-size:16px;margin:8px 0;width:100%;">🎮 ИГРЫ</p>
+        <div class="game-card" data-game="snake"><div class="game-icon">🐍</div><div class="game-info"><div class="game-name">Змейка</div><div class="game-desc">Классика! Собирай еду и расти</div></div><span>🏆</span></div>
+        <div class="game-card" data-game="clicker"><div class="game-icon">👆</div><div class="game-info"><div class="game-name">Кликер</div><div class="game-desc">Жми быстрее всех за 10 сек!</div></div><span>🏆</span></div>
+        <div class="game-card" data-game="quiz"><div class="game-icon">🧠</div><div class="game-info"><div class="game-name">Викторина</div><div class="game-desc">Вопросы про школу и мир</div></div><span>🏆</span></div>
+        <div class="game-card" data-game="math"><div class="game-icon">🔢</div><div class="game-info"><div class="game-name">Матем. бой</div><div class="game-desc">Решай примеры на скорость</div></div><span>🏆</span></div>
+        <div class="game-card" data-game="memory"><div class="game-icon">🃏</div><div class="game-info"><div class="game-name">Мемори</div><div class="game-desc">Найди пары карточек!</div></div><span>🆕</span></div>
+    </div>
+
+    <!-- ============ ЭКРАН ПРОФИЛЬ ============ -->
+    <div class="screen" id="screen-profile">
+        <div class="title" style="font-size:22px;margin-top:10px;">👤 ПРОФИЛЬ</div>
+        <div class="avatar-circle" id="profileAvatar"><span id="profileEmoji">😊</span></div>
+        <div style="text-align:center;margin-bottom:12px;">
+            <div style="font-size:20px;font-weight:700;" id="profileName">—</div>
+            <div style="color:var(--text2);">Ученик 5Г класса</div>
+            <div style="color:var(--gold);margin-top:2px;">⭐ <span id="profileScore">0</span> | 🪙 <span id="profileCoins">0</span></div>
+        </div>
+        <button class="btn" id="btnEditAvatar">🎨 Редактор аватара</button>
+        <button class="btn btn-outline" id="btnLogout">🚪 Выйти</button>
+        <p style="font-weight:700;font-size:15px;margin:8px 0;width:100%;">🏆 ТАБЛИЦА ЛИДЕРОВ</p>
+        <div class="panel" id="leaderboard" style="max-height:260px;overflow-y:auto;"><p style="color:var(--text2);text-align:center;">Загрузка...</p></div>
+    </div>
+
+    <!-- ============ ЭКРАН РЕДАКТОР АВАТАРА ============ -->
+    <div class="screen" id="screen-avatar">
+        <p style="font-weight:700;font-size:18px;margin-top:10px;">🎨 РЕДАКТОР АВАТАРА</p>
+        <div class="avatar-circle" id="editAvatar"><span id="editEmoji">😊</span></div>
+        <div class="panel">
+            <p style="text-align:center;color:var(--text2);margin-bottom:8px;">Цвет фона</p>
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px;" id="bgColors">
+                <span class="color-dot active" data-color="#ff3d6f" style="background:#ff3d6f;"></span>
+                <span class="color-dot" data-color="#448aff" style="background:#448aff;"></span>
+                <span class="color-dot" data-color="#00c853" style="background:#00c853;"></span>
+                <span class="color-dot" data-color="#ff9100" style="background:#ff9100;"></span>
+                <span class="color-dot" data-color="#b388ff" style="background:#b388ff;"></span>
+                <span class="color-dot" data-color="#ffd700" style="background:#ffd700;"></span>
+                <span class="color-dot" data-color="#00e5ff" style="background:#00e5ff;"></span>
+                <span class="color-dot" data-color="#ff4081" style="background:#ff4081;"></span>
+            </div>
+            <p style="text-align:center;color:var(--text2);margin-bottom:8px;">Эмодзи</p>
+            <div class="emoji-grid" id="emojiGrid">
+                <span class="emoji-btn active" data-emoji="😊">😊</span><span class="emoji-btn" data-emoji="😎">😎</span>
+                <span class="emoji-btn" data-emoji="🤓">🤓</span><span class="emoji-btn" data-emoji="😜">😜</span>
+                <span class="emoji-btn" data-emoji="🥳">🥳</span><span class="emoji-btn" data-emoji="🤩">🤩</span>
+                <span class="emoji-btn" data-emoji="😈">😈</span><span class="emoji-btn" data-emoji="👻">👻</span>
+                <span class="emoji-btn" data-emoji="🦊">🦊</span><span class="emoji-btn" data-emoji="🐱">🐱</span>
+                <span class="emoji-btn" data-emoji="🐶">🐶</span><span class="emoji-btn" data-emoji="🦄">🦄</span>
+                <span class="emoji-btn" data-emoji="🐼">🐼</span><span class="emoji-btn" data-emoji="🐸">🐸</span>
+                <span class="emoji-btn" data-emoji="🦁">🦁</span><span class="emoji-btn" data-emoji="🐰">🐰</span>
+            </div>
+            <button class="btn btn-green" id="btnSaveAvatar">💾 Сохранить</button>
+            <button class="btn btn-outline" id="btnAvatarBack">← Назад</button>
+        </div>
+    </div>
+
+    <!-- ============ ЭКРАН МАГАЗИН ============ -->
+    <div class="screen" id="screen-shop">
+        <p style="font-weight:700;font-size:18px;margin-top:10px;">🛒 МАГАЗИН</p>
+        <div style="text-align:center;margin-bottom:10px;">🪙 Твои монеты: <b id="shopCoins">0</b></div>
+        <div class="panel" id="shopItems"></div>
+        <button class="btn btn-outline" id="btnShopBack">← Назад</button>
+    </div>
+
+    <!-- ============ ЭКРАН ДОСТИЖЕНИЙ ============ -->
+    <div class="screen" id="screen-achievements">
+        <p style="font-weight:700;font-size:18px;margin-top:10px;">🏆 ДОСТИЖЕНИЯ</p>
+        <div class="panel" id="achievementsList" style="max-height:400px;overflow-y:auto;"></div>
+        <button class="btn btn-outline" id="btnAchBack">← Назад</button>
+    </div>
+
+    <!-- ============ ЭКРАНЫ ИГР ============ -->
+    <!-- Змейка -->
+    <div class="screen" id="screen-snake">
+        <p style="font-weight:700;font-size:18px;margin-top:10px;">🐍 ЗМЕЙКА</p>
+        <div style="color:var(--gold);font-weight:700;margin-bottom:8px;">Счёт: <span id="snakeScore">0</span></div>
+        <canvas id="snakeCanvas" width="380" height="380" style="max-width:100%;height:auto;aspect-ratio:1;"></canvas>
+        <div style="display:flex;gap:8px;margin-top:10px;width:100%;"><button class="btn" id="btnSnakeStart">▶️ Играть</button><button class="btn btn-outline" id="btnSnakeBack">← Назад</button></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;max-width:240px;margin:10px auto;">
+            <div></div><button class="btn btn-sm btn-blue" id="btnUp">⬆️</button><div></div>
+            <button class="btn btn-sm btn-blue" id="btnLeft">⬅️</button><div></div><button class="btn btn-sm btn-blue" id="btnRight">➡️</button>
+            <div></div><button class="btn btn-sm btn-blue" id="btnDown">⬇️</button><div></div>
+        </div>
+    </div>
+
+    <!-- Кликер -->
+    <div class="screen" id="screen-clicker">
+        <p style="font-weight:700;font-size:18px;margin-top:10px;">👆 КЛИКЕР</p>
+        <div style="font-size:60px;font-weight:900;color:var(--accent);" id="clickerCount">0</div>
+        <div style="color:var(--text2);margin-bottom:12px;">Время: <span id="clickerTimer">10.0</span> сек</div>
+        <button class="btn" id="btnClickerClick" style="width:140px;height:140px;border-radius:50%;font-size:50px;margin:0 auto;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ff3d6f,#ff6b8a);">👆</button>
+        <div style="display:flex;gap:8px;margin-top:16px;width:100%;"><button class="btn" id="btnClickerStart">▶️ Старт</button><button class="btn btn-outline" id="btnClickerBack">← Назад</button></div>
+    </div>
+
+    <!-- Викторина -->
+    <div class="screen" id="screen-quiz">
+        <p style="font-weight:700;font-size:18px;margin-top:10px;">🧠 ВИКТОРИНА</p>
+        <div class="panel" style="text-align:center;">
+            <div style="font-size:17px;font-weight:600;margin-bottom:10px;" id="quizQuestion">—</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;" id="quizAnswers"></div>
+            <div style="margin-top:8px;color:var(--text2);">Счёт: <span id="quizScore" style="color:var(--gold);font-weight:700;">0</span></div>
+        </div>
+        <button class="btn btn-outline" id="btnQuizBack">← Назад</button>
+    </div>
+
+    <!-- Математика -->
+    <div class="screen" id="screen-math">
+        <p style="font-weight:700;font-size:18px;margin-top:10px;">🔢 МАТЕМ. БОЙ</p>
+        <div class="panel" style="text-align:center;">
+            <div style="font-size:28px;font-weight:900;margin-bottom:10px;letter-spacing:2px;" id="mathProblem">—</div>
+            <input type="number" class="input" id="mathAnswer" placeholder="Ответ" style="text-align:center;font-size:22px;">
+            <button class="btn" id="btnMathSubmit">✅ Ответить</button>
+            <div style="margin-top:8px;color:var(--text2);">Счёт: <span id="mathScore" style="color:var(--gold);">0</span> | Время: <span id="mathTimer">30</span> сек</div>
+        </div>
+        <button class="btn btn-outline" id="btnMathBack">← Назад</button>
+    </div>
+
+    <!-- Мемори -->
+    <div class="screen" id="screen-memory">
+        <p style="font-weight:700;font-size:18px;margin-top:10px;">🃏 МЕМОРИ</p>
+        <div style="color:var(--gold);font-weight:700;margin-bottom:8px;">Ходы: <span id="memoryMoves">0</span> | Найдено: <span id="memoryFound">0</span>/6</div>
+        <div id="memoryGrid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;width:100%;max-width:340px;"></div>
+        <button class="btn btn-outline" id="btnMemoryBack" style="margin-top:10px;">← Назад</button>
+    </div>
+
+    <!-- ============ НАВИГАЦИЯ ============ -->
+    <div class="nav-bar" id="navBar" style="display:none;">
+        <button class="nav-btn active" data-screen="screen-home"><span class="nav-icon">🏠</span>Хаб</button>
+        <button class="nav-btn" data-screen="screen-shop"><span class="nav-icon">🛒</span>Магазин</button>
+        <button class="nav-btn" data-screen="screen-achievements"><span class="nav-icon">🏆</span>Ачивки</button>
+        <button class="nav-btn" data-screen="screen-profile"><span class="nav-icon">👤</span>Профиль</button>
+    </div>
+
+    <!-- Тост -->
+    <div class="toast" id="toast" style="display:none;"></div>
+
+    <!-- ============ ГЛАВНЫЙ JS ============ -->
+    <script>
+        (function() {
+            // ==================== ДАННЫЕ ====================
+            const STORAGE = 'fifthG_monster';
+            let app = { users: {}, currentUser: null };
+            let tempBg = '#ff3d6f',
+                tempEmoji = '😊';
+            let snakeInterval, snakeRunning, clickerInterval, clickerRunning, clickerTime, mathInterval,
+                mathRunning, mathTime;
+            let quizIdx, quizScoreVal, mathScoreVal, totalGamesPlayed = 0;
+
+            // Достижения
+            const ACHIEVEMENTS = [
+                { id: 'first_game', name: 'Первая игра', desc: 'Сыграть в любую игру', icon: '🎮', check: () =>
+                        totalGamesPlayed >= 1 },
+                { id: 'snake_50', name: 'Змеелов', desc: 'Набрать 50+ в змейке', icon: '🐍', check: () => getScore(
+                        'snake') >= 50 },
+                { id: 'clicker_50', name: 'Клик-клик', desc: 'Набрать 50+ в кликере', icon: '👆', check: () => getScore(
+                        'clicker') >= 50 },
+                { id: 'quiz_5', name: 'Знаток', desc: '5 правильных в викторине', icon: '🧠', check: () => getScore(
+                        'quiz') >= 5 },
+                { id: 'math_100', name: 'Математик', desc: 'Набрать 100+ в матем. бое', icon: '🔢', check: () => getScore(
+                        'math') >= 100 },
+                { id: 'memory_win', name: 'Память', desc: 'Выиграть в Мемори', icon: '🃏', check: () => getScore(
+                        'memory') >= 1 },
+                { id: 'total_500', name: 'Супер-игрок', desc: 'Набрать 500+ всего', icon: '⭐', check: () =>
+                        getTotalScore() >= 500 },
+                { id: 'shop_3', name: 'Шопоголик', desc: 'Купить 3 предмета', icon: '🛒', check: () => (app.users[
+                        app.currentUser]?.inventory || []).length >= 3 },
+            ];
+
+            function getScore(game) { return app.users[app.currentUser]?.scores?.[game] || 0; }
+
+            function getTotalScore() {
+                if (!app.currentUser) return 0;
+                const s = app.users[app.currentUser].scores || {};
+                return Object.values(s).reduce((a, b) => a + b, 0);
+            }
+
+            // ==================== ЗАГРУЗКА/СОХРАНЕНИЕ ====================
+            function load() { try { const r = localStorage.getItem(STORAGE); if (r) app = JSON.parse(r); if (!app
+                        .users) app.users = {}; } catch (e) { app = { users: {}, currentUser: null }; } }
+
+            function save() { localStorage.setItem(STORAGE, JSON.stringify(app)); }
+            load();
+
+            // ==================== ТОСТ ====================
+            const toast = document.getElementById('toast');
+            let tt;
+            function toastMsg(m) { toast.textContent = m;
+                toast.style.display = 'block';
+                clearTimeout(tt);
+                tt = setTimeout(() => toast.style.display = 'none', 2500); }
+
+            // ==================== НАВИГАЦИЯ ====================
+            function showScreen(id) {
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                const el = document.getElementById(id);
+                if (el) el.classList.add('active');
+                const gameScreens = ['screen-snake', 'screen-clicker', 'screen-quiz', 'screen-math', 'screen-memory',
+                    'screen-avatar'
+                ];
+                document.getElementById('navBar').style.display = gameScreens.includes(id) ? 'none' : 'flex';
+                document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.screen ===
+                    id));
+                if (id === 'screen-home') refreshHome();
+                if (id === 'screen-profile') refreshProfile();
+                if (id === 'screen-avatar') initAvatarEditor();
+                if (id === 'screen-shop') initShop();
+                if (id === 'screen-achievements') renderAchievements();
+            }
+
+            document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => showScreen(b.dataset
+                .screen)));
+
+            // ==================== АВТОРИЗАЦИЯ ====================
+            document.getElementById('btnLogin').addEventListener('click', () => {
+                const n = document.getElementById('authName').value.trim();
+                const p = document.getElementById('authPass').value;
+                const k = n.toLowerCase();
+                if (!n || !p) { document.getElementById('authMsg').textContent = 'Заполни все поля!'; return; }
+                if (!app.users[k]) { document.getElementById('authMsg').textContent =
+                    'Аккаунт не найден. Создай!'; return; }
+                if (app.users[k].pass !== p) { document.getElementById('authMsg').textContent =
+                    'Неверный пароль!'; return; }
+                app.currentUser = k;
+                if (!app.users[k].scores) app.users[k].scores = { snake: 0, clicker: 0, quiz: 0, math: 0,
+                    memory: 0 };
+                if (!app.users[k].avatarBg) app.users[k].avatarBg = '#ff3d6f';
+                if (!app.users[k].avatarEmoji) app.users[k].avatarEmoji = '😊';
+                if (!app.users[k].coins) app.users[k].coins = 100;
+                if (!app.users[k].inventory) app.users[k].inventory = [];
+                if (!app.users[k].achievements) app.users[k].achievements = [];
+                if (!app.users[k].gamesPlayed) app.users[k].gamesPlayed = 0;
+                totalGamesPlayed = app.users[k].gamesPlayed;
+                save();
+                document.getElementById('authMsg').textContent = '';
+                toastMsg('С возвращением, ' + n + '! 🎉');
+                showScreen('screen-home');
+            });
+            document.getElementById('btnRegister').addEventListener('click', () => {
+                const n = document.getElementById('authName').value.trim();
+                const p = document.getElementById('authPass').value;
+                const k = n.toLowerCase();
+                if (!n || !p) { document.getElementById('authMsg').textContent = 'Заполни все поля!'; return; }
+                if (n.length < 2) { document.getElementById('authMsg').textContent =
+                    'Имя от 2 символов!'; return; }
+                if (p.length < 3) { document.getElementById('authMsg').textContent =
+                    'Пароль от 3 символов!'; return; }
+                if (app.users[k]) { document.getElementById('authMsg').textContent =
+                    'Имя занято!'; return; }
+                app.users[k] = { pass: p, avatarBg: '#ff3d6f', avatarEmoji: '😊', scores: { snake: 0,
+                        clicker: 0, quiz: 0, math: 0, memory: 0 }, coins: 100, inventory: [],
+                    achievements: [], gamesPlayed: 0 };
+                app.currentUser = k;
+                totalGamesPlayed = 0;
+                save();
+                document.getElementById('authMsg').textContent = '';
+                toastMsg('Аккаунт создан! Добро пожаловать в 5Г Мир! ✨');
+                showScreen('screen-home');
+            });
+            document.getElementById('authPass').addEventListener('keydown', e => { if (e.key === 'Enter') document
+                    .getElementById('btnLogin').click(); });
+
+            // ==================== ГЛАВНАЯ ====================
+            function refreshHome() {
+                if (!app.currentUser) return;
+                const u = app.users[app.currentUser];
+                document.getElementById('welcomeMsg').textContent = 'Привет, ' + app.currentUser + '! 👋';
+                document.getElementById('totalScore').textContent = getTotalScore();
+                document.getElementById('totalGames').textContent = u.gamesPlayed || 0;
+                document.getElementById('achievementCount').textContent = u.achievements.length;
+                document.getElementById('coinsBalance').textContent = u.coins;
+                document.getElementById('dailyQuest').textContent = 'Сыграй в любую игру сегодня!';
+                checkAchievements();
+            }
+
+            function checkAchievements() {
+                if (!app.currentUser) return;
+                const u = app.users[app.currentUser];
+                ACHIEVEMENTS.forEach(a => {
+                    if (!u.achievements.includes(a.id) && a.check()) {
+                        u.achievements.push(a.id);
+                        u.coins = (u.coins || 0) + 30;
+                        toastMsg('🏆 Достижение: ' + a.name + '! +30 🪙');
+                    }
+                });
+                save();
+            }
+
+            // ==================== ПРОФИЛЬ ====================
+            function refreshProfile() {
+                if (!app.currentUser) return;
+                const u = app.users[app.currentUser];
+                document.getElementById('profileName').textContent = app.currentUser;
+                document.getElementById('profileEmoji').textContent = u.avatarEmoji;
+                document.getElementById('profileAvatar').style.background = u.avatarBg;
+                document.getElementById('profileScore').textContent = getTotalScore();
+                document.getElementById('profileCoins').textContent = u.coins;
+                // Таблица лидеров
+                const entries = Object.entries(app.users).map(([n, d]) => ({ name: n, emoji: d.avatarEmoji,
+                    bg: d.avatarBg, score: Object.values(d.scores || {}).reduce((a, b) => a + b, 0) }))
+                    .sort((a, b) => b.score - a.score);
+                document.getElementById('leaderboard').innerHTML = entries.map((e, i) => {
+                    let r = i + 1,
+                        rc = '';
+                    if (i === 0) { r = '👑';
+                        rc = 'gold'; } else if (i === 1) { r = '🥈';
+                        rc = 'silver'; } else if (i === 2) { r = '🥉';
+                        rc = 'bronze'; }
+                    return `<div class="leader-row"><div class="leader-rank ${rc}">${r}</div><div class="leader-avatar" style="background:${e.bg};">${e.emoji}</div><div class="leader-name">${e.name}</div><div class="leader-score">⭐${e.score}</div></div>`;
+                }).join('');
+            }
+
+            document.getElementById('btnLogout').addEventListener('click', () => { app.currentUser = null;
+                save();
+                showScreen('screen-auth');
+                toastMsg('Вышел из аккаунта 👋'); });
+            document.getElementById('btnEditAvatar').addEventListener('click', () => showScreen('screen-avatar'));
+
+            // ==================== РЕДАКТОР АВАТАРА ====================
+            function initAvatarEditor() {
+                if (!app.currentUser) return;
+                const u = app.users[app.currentUser];
+                tempBg = u.avatarBg;
+                tempEmoji = u.avatarEmoji;
+                updateEditPreview();
+                document.querySelectorAll('#bgColors .color-dot').forEach(d => d.classList.toggle('active', d.dataset
+                    .color === tempBg));
+                document.querySelectorAll('#emojiGrid .emoji-btn').forEach(b => b.classList.toggle('active', b.dataset
+                    .emoji === tempEmoji));
+            }
+
+            function updateEditPreview() { document.getElementById('editEmoji').textContent = tempEmoji;
+                document.getElementById('editAvatar').style.background = tempBg; }
+
+            document.getElementById('bgColors').addEventListener('click', e => {
+                const d = e.target.closest('.color-dot');
+                if (!d) return;
+                tempBg = d.dataset.color;
+                document.querySelectorAll('#bgColors .color-dot').forEach(x => x.classList.remove('active'));
+                d.classList.add('active');
+                updateEditPreview();
+            });
+            document.getElementById('emojiGrid').addEventListener('click', e => {
+                const b = e.target.closest('.emoji-btn');
+                if (!b) return;
+                tempEmoji = b.dataset.emoji;
+                document.querySelectorAll('#emojiGrid .emoji-btn').forEach(x => x.classList.remove('active'));
+                b.classList.add('active');
+                updateEditPreview();
+            });
+            document.getElementById('btnSaveAvatar').addEventListener('click', () => {
+                if (!app.currentUser) return;
+                app.users[app.currentUser].avatarBg = tempBg;
+                app.users[app.currentUser].avatarEmoji = tempEmoji;
+                save();
+                toastMsg('Аватар сохранён! 💾');
+                showScreen('screen-profile');
+            });
+            document.getElementById('btnAvatarBack').addEventListener('click', () => showScreen('screen-profile'));
+
+            // ==================== МАГАЗИН ====================
+            const SHOP_ITEMS = [
+                { id: 'emoji_crown', name: 'Корона', icon: '👑', price: 50, type: 'emoji', value: '👑' },
+                { id: 'emoji_alien', name: 'Инопланетянин', icon: '👽', price: 40, type: 'emoji', value: '👽' },
+                { id: 'emoji_robot', name: 'Робот', icon: '🤖', price: 60, type: 'emoji', value: '🤖' },
+                { id: 'emoji_dragon', name: 'Дракон', icon: '🐲', price: 80, type: 'emoji', value: '🐲' },
+                { id: 'bg_neon', name: 'Неоновый фон', icon: '💜', price: 30, type: 'bg', value: '#b388ff' },
+                { id: 'bg_ocean', name: 'Океан', icon: '🌊', price: 30, type: 'bg', value: '#00e5ff' },
+                { id: 'bg_sunset', name: 'Закат', icon: '🌅', price: 30, type: 'bg', value: '#ff9100' },
+            ];
+
+            function initShop() {
+                if (!app.currentUser) return;
+                document.getElementById('shopCoins').textContent = app.users[app.currentUser].coins;
+                const inv = app.users[app.currentUser].inventory || [];
+                document.getElementById('shopItems').innerHTML = SHOP_ITEMS.map(item => {
+                    const owned = inv.includes(item.id);
+                    return `<div class="shop-item"><div class="shop-icon">${item.icon}</div><div class="shop-info"><div class="shop-name">${item.name}</div><div class="shop-price">🪙 ${item.price}</div></div>${owned ? '<span class="badge badge-green">Куплено</span>' : `<button class="btn btn-sm btn-gold buy-btn" data-id="${item.id}">Купить</button>`}</div>`;
+                }).join('');
+                document.querySelectorAll('.buy-btn').forEach(b => b.addEventListener('click', function() {
+                    const id = this.dataset.id;
+                    const item = SHOP_ITEMS.find(i => i.id === id);
+                    if (!item) return;
+                    if (app.users[app.currentUser].coins < item.price) { toastMsg(
+                            'Недостаточно монет! 😢'); return; }
+                    app.users[app.currentUser].coins -= item.price;
+                    app.users[app.currentUser].inventory.push(id);
+                    save();
+                    toastMsg('Куплено: ' + item.name + '! 🎉');
+                    initShop();
+                    checkAchievements();
+                }));
+            }
+            document.getElementById('btnShopBack').addEventListener('click', () => showScreen('screen-home'));
+
+            // ==================== ДОСТИЖЕНИЯ ====================
+            function renderAchievements() {
+                if (!app.currentUser) return;
+                const u = app.users[app.currentUser];
+                document.getElementById('achievementsList').innerHTML = ACHIEVEMENTS.map(a => {
+                    const unlocked = u.achievements.includes(a.id);
+                    return `<div class="achievement ${unlocked ? 'unlocked' : 'locked'}"><span>${a.icon}</span><span>${a.name}</span><span style="font-size:10px;"> — ${a.desc}</span>${unlocked ? ' ✅' : ' 🔒'}</div>`;
+                }).join('');
+            }
+            document.getElementById('btnAchBack').addEventListener('click', () => showScreen('screen-home'));
+
+            // ==================== ЗМЕЙКА ====================
+            let snake, food, snakeDir, nextDir, snakeScore, snakeCanvas, snakeCtx, tileSize, tileCount;
+
+            function initSnake() {
+                snakeCanvas = document.getElementById('snakeCanvas');
+                snakeCtx = snakeCanvas.getContext('2d');
+                tileSize = 20;
+                tileCount = snakeCanvas.width / tileSize;
+                resetSnake();
+                drawSnake();
+            }
+
+            function resetSnake() {
+                snake = [{ x: 10, y: 10 }];
+                snakeDir = { x: 0, y: 0 };
+                nextDir = { x: 0, y: 0 };
+                snakeScore = 0;
+                snakeRunning = false;
+                document.getElementById('snakeScore').textContent = '0';
+                spawnFood();
+                clearInterval(snakeInterval);
+            }
+
+            function spawnFood() { do { food = { x: Math.floor(Math.random() * tileCount), y: Math.floor(Math.random() *
+                        tileCount) }; } while (snake.some(s => s.x === food.x && s.y === food.y)); }
+
+            function drawSnake() {
+                snakeCtx.fillStyle = '#0a0a1a';
+                snakeCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
+                snakeCtx.fillStyle = '#ff4757';
+                snakeCtx.fillRect(food.x * tileSize + 2, food.y * tileSize + 2, tileSize - 4, tileSize - 4);
+                snake.forEach((s, i) => {
+                    snakeCtx.fillStyle = i === 0 ? '#00e676' : '#00c853';
+                    snakeCtx.fillRect(s.x * tileSize + 1, s.y * tileSize + 1, tileSize - 2, tileSize - 2);
+                    if (i === 0) {
+                        snakeCtx.fillStyle = '#fff';
+                        snakeCtx.beginPath();
+                        snakeCtx.arc(s.x * tileSize + 6, s.y * tileSize + 5, 3, 0, Math.PI * 2);
+                        snakeCtx.arc(s.x * tileSize + 14, s.y * tileSize + 5, 3, 0, Math.PI * 2);
+                        snakeCtx.fill();
+                        snakeCtx.fillStyle = '#000';
+                        snakeCtx.beginPath();
+                        snakeCtx.arc(s.x * tileSize + 6, s.y * tileSize + 5, 1.5, 0, Math.PI * 2);
+                        snakeCtx.arc(s.x * tileSize + 14, s.y * tileSize + 5, 1.5, 0, Math.PI * 2);
+                        snakeCtx.fill();
+                    }
+                });
+            }
+
+            function updateSnake() {
+                snakeDir = { ...nextDir };
+                if (snakeDir.x === 0 && snakeDir.y === 0) return;
+                const head = { x: snake[0].x + snakeDir.x, y: snake[0].y + snakeDir.y };
+                if (head.x < 0 || head.x >= tileCount || head.y < 0 || head.y >= tileCount || snake.some(s => s.x ===
+                        head.x && s.y === head.y)) {
+                    endSnake();
+                    return;
+                }
+                snake.unshift(head);
+                if (head.x === food.x && head.y === food.y) { snakeScore += 10;
+                    document.getElementById('snakeScore').textContent = snakeScore;
+                    spawnFood(); } else { snake.pop(); }
+                drawSnake();
+            }
+
+            function endSnake() {
+                snakeRunning = false;
+                clearInterval(snakeInterval);
+                if (app.currentUser && snakeScore > (app.users[app.currentUser].scores.snake || 0)) {
+                    app.users[app.currentUser].scores.snake = snakeScore;
+                    app.users[app.currentUser].coins = (app.users[app.currentUser].coins || 0) + Math.floor(
+                        snakeScore / 5);
+                    app.users[app.currentUser].gamesPlayed = (app.users[app.currentUser].gamesPlayed || 0) + 1;
+                    totalGamesPlayed = app.users[app.currentUser].gamesPlayed;
+                    save();
+                }
+                toastMsg('Змейка: ' + snakeScore + ' очков! 🐍');
+                checkAchievements();
+            }
+
+            function setSnakeDir(dx, dy) {
+                if (snakeRunning && snakeDir.x === -dx && snakeDir.y === -dy && snake.length > 1) return;
+                nextDir = { x: dx, y: dy };
+                if (!snakeRunning && (dx !== 0 || dy !== 0)) { snakeRunning = true;
+                    snakeInterval = setInterval(updateSnake, 110); }
+            }
+
+            document.addEventListener('keydown', function(e) {
+                if (!document.getElementById('screen-snake').classList.contains('active')) return;
+                switch (e.key) { case 'ArrowUp':
+                        e.preventDefault();
+                        setSnakeDir(0, -1);
+                        break;
+                    case 'ArrowDown':
+                        e.preventDefault();
+                        setSnakeDir(0, 1);
+                        break;
+                    case 'ArrowLeft':
+                        e.preventDefault();
+                        setSnakeDir(-1, 0);
+                        break;
+                    case 'ArrowRight':
+                        e.preventDefault();
+                        setSnakeDir(1, 0);
+                        break; }
+            });
+            document.getElementById('btnSnakeStart').addEventListener('click', () => { clearInterval(snakeInterval);
+                resetSnake();
+                drawSnake(); });
+            document.getElementById('btnSnakeBack').addEventListener('click', () => { clearInterval(snakeInterval);
+                snakeRunning = false;
+                showScreen('screen-home'); });
+            document.getElementById('btnUp').addEventListener('click', () => setSnakeDir(0, -1));
+            document.getElementById('btnDown').addEventListener('click', () => setSnakeDir(0, 1));
+            document.getElementById('btnLeft').addEventListener('click', () => setSnakeDir(-1, 0));
+            document.getElementById('btnRight').addEventListener('click', () => setSnakeDir(1, 0));
+
+            // ==================== КЛИКЕР ====================
+            function resetClicker() {
+                document.getElementById('clickerCount').textContent = '0';
+                document.getElementById('clickerTimer').textContent = '10.0';
+                clearInterval(clickerInterval);
+                clickerRunning = false;
+            }
+            document.getElementById('btnClickerStart').addEventListener('click', () => {
+                if (clickerRunning) return;
+                let c = 0;
+                clickerTime = 10;
+                clickerRunning = true;
+                document.getElementById('clickerCount').textContent = '0';
+                document.getElementById('clickerTimer').textContent = '10.0';
+                clickerInterval = setInterval(() => {
+                    clickerTime -= 0.1;
+                    document.getElementById('clickerTimer').textContent = clickerTime.toFixed(1);
+                    if (clickerTime <= 0) { clearInterval(clickerInterval);
+                        clickerRunning = false;
+                        document.getElementById('clickerTimer').textContent = '0.0'; if (app
+                            .currentUser && c > (app.users[app.currentUser].scores.clicker || 0)) {
+                            app.users[app.currentUser].scores.clicker = c;
+                            app.users[app.currentUser].coins = (app.users[app.currentUser].coins ||
+                                0) + Math.floor(c / 3);
+                            app.users[app.currentUser].gamesPlayed = (app.users[app.currentUser]
+                                .gamesPlayed || 0) + 1;
+                            totalGamesPlayed = app.users[app.currentUser].gamesPlayed;
+                            save(); }
+                        toastMsg('Кликер: ' + c + ' кликов! 👆');
+                        checkAchievements(); }
+                }, 100);
+                document.getElementById('btnClickerClick').onclick = () => { if (!clickerRunning) return;
+                    c++;
+                    document.getElementById('clickerCount').textContent = c; };
+            });
+            document.getElementById('btnClickerBack').addEventListener('click', () => { resetClicker();
+                showScreen('screen-home'); });
+
+            // ==================== ВИКТОРИНА ====================
+            const quizQ = [{ q: '7×8?', a: ['54', '56', '64', '48'], c: 1 }, { q: 'Столица РФ?', a: ['СПб', 'Казань',
+                    'Москва', 'Сочи'
+                ], c: 2 }, { q: '2+2×2?', a: ['8', '4', '6', '10'], c: 2 }, { q: 'Дней в году?', a: ['364', '365', '366',
+                    '367'
+                ], c: 1 }, { q: 'Самая большая планета?', a: ['Марс', 'Земля', 'Юпитер', 'Сатурн'], c: 2 }, { q: 'Сколько букв в слове "школа"?',
+                a: ['4', '5', '6', '7'], c: 1 }, { q: '15²?', a: ['200', '225', '250', '275'], c: 1 } ];
+
+            function loadQuiz() {
+                if (quizIdx >= quizQ.length) {
+                    document.getElementById('quizQuestion').textContent = 'Викторина завершена!';
+                    document.getElementById('quizAnswers').innerHTML = '';
+                    if (app.currentUser && quizScoreVal > (app.users[app.currentUser].scores.quiz || 0)) {
+                        app.users[app.currentUser].scores.quiz = quizScoreVal;
+                        app.users[app.currentUser].coins = (app.users[app.currentUser].coins || 0) + quizScoreVal *
+                            3;
+                        app.users[app.currentUser].gamesPlayed = (app.users[app.currentUser].gamesPlayed || 0) + 1;
+                        totalGamesPlayed = app.users[app.currentUser].gamesPlayed;
+                        save();
+                    }
+                    toastMsg('Викторина: ' + quizScoreVal + ' прав.! 🧠');
+                    checkAchievements();
+                    quizIdx = 0;
+                    quizScoreVal = 0;
+                    setTimeout(loadQuiz, 2000);
+                    return;
+                }
+                const q = quizQ[quizIdx];
+                document.getElementById('quizQuestion').textContent = q.q;
+                document.getElementById('quizScore').textContent = quizScoreVal;
+                document.getElementById('quizAnswers').innerHTML = q.a.map((a, i) =>
+                    `<button class="btn btn-sm qbtn" data-i="${i}" style="background:#1a1a35;">${a}</button>`).join(
+                    '');
+                document.querySelectorAll('.qbtn').forEach(b => b.addEventListener('click', function() {
+                    const i = parseInt(this.dataset.i);
+                    if (i === q.c) { quizScoreVal++;
+                        this.style.background = '#00c853'; } else { this.style.background =
+                        '#ff3d6f'; }
+                    document.getElementById('quizScore').textContent = quizScoreVal;
+                    quizIdx++;
+                    setTimeout(loadQuiz, 700);
+                }));
+            }
+            document.getElementById('btnQuizBack').addEventListener('click', () => { quizIdx = 0;
+                quizScoreVal = 0;
+                showScreen('screen-home'); });
+
+            // ==================== МАТЕМАТИКА ====================
+            function genMath() {
+                const a = Math.floor(Math.random() * 60) + 1,
+                    b = Math.floor(Math.random() * 40) + 1;
+                const ops = ['+', '-', '×'];
+                const op = ops[Math.floor(Math.random() * 3)];
+                let ans;
+                switch (op) { case '+':
+                        ans = a + b;
+                        break;
+                    case '-':
+                        ans = a - b;
+                        break;
+                    case '×':
+                        ans = a * b;
+                        break;
+                    default:
+                        ans = a + b; }
+                document.getElementById('mathProblem').textContent = `${a} ${op} ${b} = ?`;
+                document.getElementById('mathProblem').dataset.answer = ans;
+                document.getElementById('mathAnswer').value = '';
+                document.getElementById('mathAnswer').focus();
+            }
+
+            function startMath() {
+                mathScoreVal = 0;
+                mathTime = 30;
+                mathRunning = true;
+                document.getElementById('mathScore').textContent = '0';
+                document.getElementById('mathTimer').textContent = '30';
+                document.getElementById('mathAnswer').disabled = false;
+                document.getElementById('btnMathSubmit').disabled = false;
+                genMath();
+                clearInterval(mathInterval);
+                mathInterval = setInterval(() => { mathTime--;
+                    document.getElementById('mathTimer').textContent = mathTime; if (mathTime <= 0) { clearInterval(
+                            mathInterval);
+                        mathRunning = false;
+                        document.getElementById('mathAnswer').disabled = true;
+                        document.getElementById('btnMathSubmit').disabled = true; if (app.currentUser &&
+                            mathScoreVal > (app.users[app.currentUser].scores.math || 0)) {
+                            app.users[app.currentUser].scores.math = mathScoreVal;
+                            app.users[app.currentUser].coins = (app.users[app.currentUser].coins || 0) +
+                                Math.floor(mathScoreVal / 3);
+                            app.users[app.currentUser].gamesPlayed = (app.users[app.currentUser]
+                                .gamesPlayed || 0) + 1;
+                            totalGamesPlayed = app.users[app.currentUser].gamesPlayed;
+                            save(); }
+                        toastMsg('Матем: ' + mathScoreVal + ' очков! 🔢');
+                        checkAchievements(); } }, 1000);
+            }
+            document.getElementById('btnMathSubmit').addEventListener('click', () => {
+                if (!mathRunning) return;
+                if (parseInt(document.getElementById('mathAnswer').value) === parseInt(document.getElementById(
+                        'mathProblem').dataset.answer)) { mathScoreVal += 10;
+                    document.getElementById('mathScore').textContent = mathScoreVal; }
+                genMath();
+            });
+            document.getElementById('mathAnswer').addEventListener('keydown', e => { if (e.key === 'Enter') document
+                    .getElementById('btnMathSubmit').click(); });
+            document.getElementById('btnMathBack').addEventListener('click', () => { clearInterval(mathInterval);
+                mathRunning = false;
+                showScreen('screen-home'); });
+
+            // ==================== МЕМОРИ ====================
+            let memoryCards, memoryFlipped, memoryMoves, memoryFound;
+
+            function initMemory() {
+                const emojis = ['🍎', '🌟', '🎵', '🚀', '💎', '🎯'];
+                const deck = [...emojis, ...emojis].sort(() => Math.random() - 0.5);
+                memoryCards = deck.map((e, i) => ({ emoji: e, flipped: false, matched: false, index: i }));
+                memoryFlipped = [];
+                memoryMoves = 0;
+                memoryFound = 0;
+                document.getElementById('memoryMoves').textContent = '0';
+                document.getElementById('memoryFound').textContent = '0';
+                renderMemory();
+            }
+
+            function renderMemory() {
+                document.getElementById('memoryGrid').innerHTML = memoryCards.map(c =>
+                    `<div class="mem-card" data-idx="${c.index}" style="width:100%;aspect-ratio:1;background:${c.matched ? '#00c853' : c.flipped ? '#1a1a45' : '#2a2a55'};border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:40px;cursor:pointer;border:2px solid ${c.flipped||c.matched ? '#448aff' : '#3a3a5a'};">${c.flipped||c.matched ? c.emoji : '❓'}</div>`
+                ).join('');
+                document.querySelectorAll('.mem-card').forEach(card => card.addEventListener('click', function() {
+                    const idx = parseInt(this.dataset.idx);
+                    const c = memoryCards[idx];
+                    if (c.flipped || c.matched || memoryFlipped.length >= 2) return;
+                    c.flipped = true;
+                    memoryFlipped.push(c);
+                    renderMemory();
+                    if (memoryFlipped.length === 2) {
+                        memoryMoves++;
+                        document.getElementById('memoryMoves').textContent = memoryMoves;
+                        if (memoryFlipped[0].emoji === memoryFlipped[1].emoji) {
+                            memoryFlipped.forEach(f => f.matched = true);
+                            memoryFlipped = [];
+                            memoryFound++;
+                            document.getElementById('memoryFound').textContent = memoryFound;
+                            if (memoryFound === 6) {
+                                toastMsg('Мемори пройдено! 🃏');
+                                if (app.currentUser) {
+                                    if (memoryMoves < (app.users[app.currentUser].scores.memory ||
+                                            999)) {
+                                        app.users[app.currentUser].scores.memory = memoryMoves;
+                                    }
+                                    app.users[app.currentUser].coins = (app.users[app.currentUser]
+                                        .coins || 0) + 50;
+                                    app.users[app.currentUser].gamesPlayed = (app.users[app
+                                        .currentUser].gamesPlayed || 0) + 1;
+                                    totalGamesPlayed = app.users[app.currentUser].gamesPlayed;
+                                    save();
+                                }
+                                checkAchievements();
+                                setTimeout(initMemory, 1500);
+                            }
+                        } else {
+                            setTimeout(() => { memoryFlipped.forEach(f => f.flipped = false);
+                                memoryFlipped = [];
+                                renderMemory(); }, 800);
+                        }
+                        renderMemory();
+                    }
+                }));
+            }
+            document.getElementById('btnMemoryBack').addEventListener('click', () => showScreen('screen-home'));
+
+            // ==================== ПЕРЕХОД К ИГРАМ ====================
+            document.querySelectorAll('.game-card').forEach(card => card.addEventListener('click', function() {
+                const g = this.dataset.game;
+                const map = { snake: 'screen-snake', clicker: 'screen-clicker', quiz: 'screen-quiz', math: 'screen-math',
+                    memory: 'screen-memory' };
+                showScreen(map[g]);
+                if (g === 'snake') { clearInterval(snakeInterval);
+                    initSnake(); }
+                if (g === 'clicker') resetClicker();
+                if (g === 'quiz') { quizIdx = 0;
+                    quizScoreVal = 0;
+                    loadQuiz(); }
+                if (g === 'math') startMath();
+                if (g === 'memory') initMemory();
+            }));
+
+            // ==================== СТАРТ ====================
+            if (app.currentUser && app.users[app.currentUser]) {
+                totalGamesPlayed = app.users[app.currentUser].gamesPlayed || 0;
+                showScreen('screen-home');
+            } else showScreen('screen-auth');
+            console.log('🏫 5Г МИР — МОНСТР-ВЕРСИЯ ЗАГРУЖЕНА!');
+            console.log('👥 Игроков:', Object.keys(app.users).length);
+            console.log('🎮 Игр: 5 (Змейка, Кликер, Викторина, Математика, Мемори)');
+            console.log('🛒 Магазин, 🏆 Достижения, 📊 Статистика');
+        })();
+    </script>
+</body>
+</html>
